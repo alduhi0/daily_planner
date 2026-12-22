@@ -304,7 +304,7 @@ class _StatsScreenState extends State<StatsScreen> {
             child: ListTile(
               leading: const Icon(Icons.summarize_outlined),
               title: Text(t.statsReportButton),
-              trailing: const Icon(Icons.chevron_left),
+              trailing: const Icon(Icons.chevron_right),
               onTap: () => showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,

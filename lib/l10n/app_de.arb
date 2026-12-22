@@ -189,6 +189,14 @@
   "@sessionsCountLabel": {
     "placeholders": { "count": {"type": "int"} }
   },
+  "weightValue": "{value} kg",
+  "@weightValue": {
+    "placeholders": { "value": {"type": "String"} }
+  },
+  "planDraftSummary": "{days} Tage • {items} Punkte",
+  "@planDraftSummary": {
+    "placeholders": { "days": {"type": "int"}, "items": {"type": "int"} }
+  },
   "bestWeightLabel": "Bestes Gewicht",
   "vsLastSession": "vs. letzte Einheit",
   "noComparison": "Deine erste Einheit — weiter so!",

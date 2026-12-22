@@ -1,6 +1,6 @@
 # Guide for AI assistants and contributors
 
-Daily Planner is an offline-first Flutter app. Android is the only configured platform. Read this before changing code.
+Daily Planner is an offline-first Flutter app. Android is the main platform; the web build is a public demo. Read this before changing code.
 
 ## Commands
 
@@ -46,9 +46,19 @@ Data flows one way: screen or widget → provider → SQLite, then `notifyListen
 
 **Secrets.** Never commit keystores, `key.properties`, `.env` files or user backups.
 
+**Web demo.** Every push to `main` runs the tests and publishes the web build to GitHub Pages (`.github/workflows/deploy-web.yml`).
+- New code must also work in the browser. `dart:io` files, `path_provider` and `permission_handler` do not; guard them with `kIsWeb`.
+- Share text files through `shareTextFile` in `lib/services/text_file_sharer.dart`.
+- Notifications are off on the web (`NotificationService.isSupported`).
+- `lib/db/demo_data.dart` seeds sample data on the web only. Never seed on devices.
+- `web/sqlite3.wasm` and `web/sqflite_sw.js` are generated. After upgrading `sqflite_common_ffi_web`, run `dart run sqflite_common_ffi_web:setup --force`.
+- On Git Bash for Windows, prefix `flutter build web --base-href /daily_planner/` with `MSYS_NO_PATHCONV=1`.
+
+**Direction.** `Icons.chevron_left` and `chevron_right` mirror themselves in RTL. Use `chevron_left` for previous and `chevron_right` for next in every language.
+
 ## Known gaps
 
-- Some notification texts in `notification_service.dart` are hardcoded in Arabic.
+- Some notification texts, and the exported reports, are hardcoded in Arabic.
 - Release builds are signed with the debug key.
 - Tests cover only app launch and navigation.
 - `flutter analyze` reports deprecated `Radio` APIs and unnecessary `!` operators.

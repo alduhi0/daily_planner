@@ -7,7 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../models/habit.dart';
 import '../models/plan_item.dart';
 
-enum ScheduleResult { scheduled, noTime, pastTime, disabled, error }
+enum ScheduleResult { scheduled, noTime, pastTime, disabled, unsupported, error }
 
 class NotificationService {
   NotificationService._internal();
@@ -16,6 +16,10 @@ class NotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
   bool enabled = true;
+
+  /// The notification plugin has no web implementation, so in the browser every
+  /// call here is a no-op.
+  static const bool isSupported = !kIsWeb;
 
   static const _planChannel = AndroidNotificationDetails(
     'plan_items',
@@ -42,7 +46,7 @@ class NotificationService {
   );
 
   Future<void> init() async {
-    if (_initialized) return;
+    if (!isSupported || _initialized) return;
     tz_data.initializeTimeZones();
     try {
       final deviceTimeZone = await FlutterTimezone.getLocalTimezone();
@@ -58,6 +62,7 @@ class NotificationService {
   }
 
   Future<void> requestPermission() async {
+    if (!isSupported) return;
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     await android?.requestNotificationsPermission();
@@ -65,6 +70,7 @@ class NotificationService {
   }
 
   Future<bool> areNotificationsEnabledOnDevice() async {
+    if (!isSupported) return false;
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     return await android?.areNotificationsEnabled() ?? true;
@@ -73,6 +79,7 @@ class NotificationService {
   /// How many reminders are currently registered with the OS. Lets the user
   /// confirm scheduling actually persisted rather than trusting a success toast.
   Future<int> pendingCount() async {
+    if (!isSupported) return 0;
     final pending = await _plugin.pendingNotificationRequests();
     return pending.length;
   }
@@ -80,6 +87,7 @@ class NotificationService {
   /// Fires an immediate notification, useful to verify delivery works at all
   /// (isolating OS-level permission issues from scheduling issues).
   Future<void> showTestNotification(String title, String body) async {
+    if (!isSupported) return;
     await _plugin.show(
       999995,
       title,
@@ -95,6 +103,7 @@ class NotificationService {
   /// Schedules a reminder for [item] and reports what actually happened, so
   /// callers can surface it to the user instead of failing silently.
   Future<ScheduleResult> scheduleForPlanItem(PlanItem item) async {
+    if (!isSupported) return ScheduleResult.unsupported;
     await cancelForPlanItem(item.id);
     if (!enabled) return ScheduleResult.disabled;
     if (item.startTime == null) return ScheduleResult.noTime;
@@ -144,10 +153,12 @@ class NotificationService {
   }
 
   Future<void> cancelForPlanItem(String itemId) async {
+    if (!isSupported) return;
     await _plugin.cancel(_planItemNotifId(itemId));
   }
 
   Future<ScheduleResult> scheduleForHabit(Habit habit) async {
+    if (!isSupported) return ScheduleResult.unsupported;
     await cancelForHabit(habit.id);
     if (!enabled) return ScheduleResult.disabled;
     if (habit.reminderTime == null) return ScheduleResult.noTime;
@@ -193,6 +204,7 @@ class NotificationService {
   }
 
   Future<void> cancelForHabit(String habitId) async {
+    if (!isSupported) return;
     for (var weekday = 1; weekday <= 7; weekday++) {
       await _plugin.cancel(_habitNotifId(habitId, weekday));
     }
@@ -200,7 +212,7 @@ class NotificationService {
 
   /// Immediately notify the user what their next planned item is.
   Future<void> showNextUpNudge({required String title, required String body}) async {
-    if (!enabled) return;
+    if (!isSupported || !enabled) return;
     await _plugin.show(
       999999,
       title,
@@ -233,7 +245,7 @@ class NotificationService {
   /// Recurring daily nudges: a morning planning prompt and an evening
   /// review prompt, so the app proactively pulls the user back in.
   Future<void> scheduleDailyReminders(String localeCode) async {
-    if (!enabled) return;
+    if (!isSupported || !enabled) return;
     final texts = _dailyReminderTexts[localeCode] ?? _dailyReminderTexts['ar']!;
 
     try {

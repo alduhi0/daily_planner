@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -41,6 +42,13 @@ class SettingsProvider extends ChangeNotifier {
       _locale = supportedLocales.firstWhere(
         (l) => l.languageCode == localeCode,
         orElse: () => const Locale('ar'),
+      );
+    } else if (kIsWeb) {
+      // Demo visitors get their browser's language, or English.
+      final browser = PlatformDispatcher.instance.locale.languageCode;
+      _locale = supportedLocales.firstWhere(
+        (l) => l.languageCode == browser,
+        orElse: () => const Locale('en'),
       );
     }
     _userName = prefs.getString(_kUserNameKey) ?? '';

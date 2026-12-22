@@ -1,15 +1,12 @@
-import 'dart:io';
-
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../models/exercise.dart';
 import '../providers/gym_provider.dart';
 import 'pdf_fonts.dart';
+import 'text_file_sharer.dart';
 
 class ExportService {
   /// Builds a Markdown report of workout sessions for [exercises] within
@@ -60,10 +57,11 @@ class ExportService {
   }
 
   static Future<void> shareMarkdown(String markdown, String filenameBase) async {
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$filenameBase.md');
-    await file.writeAsString(markdown);
-    await Share.shareXFiles([XFile(file.path)], text: filenameBase);
+    await shareTextFile(
+      content: markdown,
+      filename: '$filenameBase.md',
+      text: filenameBase,
+    );
   }
 
   static Future<void> sharePdf({

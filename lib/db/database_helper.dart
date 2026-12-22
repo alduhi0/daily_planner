@@ -1,11 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+
+import 'demo_data.dart';
 
 class DatabaseHelper {
   DatabaseHelper._internal();
   static final DatabaseHelper instance = DatabaseHelper._internal();
 
   Database? _db;
+
+  /// Language of the sample data in the web demo.
+  String demoLanguageCode = 'en';
 
   Future<Database> get database async {
     _db ??= await _initDb();
@@ -66,6 +72,10 @@ class DatabaseHelper {
     await _createChallengeTables(db);
     await _createGymTables(db);
     await _createPlanDraftTables(db);
+
+    // The web build is a public demo, so first-time visitors get sample data.
+    // Never seed on devices, where the database holds the user's real data.
+    if (kIsWeb) await insertDemoData(db, demoLanguageCode);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {

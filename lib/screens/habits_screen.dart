@@ -73,7 +73,7 @@ class HabitsScreen extends StatelessWidget {
                     subtitle: Text(
                       habit.weekdays.isEmpty
                           ? t.everyDay
-                          : habit.weekdays.map((d) => weekdays[d]).join('، '),
+                          : habit.weekdays.map((d) => weekdays[d]).join(t.localeName == 'ar' ? '، ' : ', '),
                     ),
                     trailing: Column(
                       mainAxisAlignment: MainAxisAlignment.center,

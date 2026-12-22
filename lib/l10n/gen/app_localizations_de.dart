@@ -455,6 +455,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String weightValue(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String planDraftSummary(int days, int items) {
+    return '$days Tage • $items Punkte';
+  }
+
+  @override
   String get bestWeightLabel => 'Bestes Gewicht';
 
   @override

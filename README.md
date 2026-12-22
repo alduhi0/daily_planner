@@ -2,6 +2,8 @@
 
 An offline-first Android app, built with Flutter, that brings daily planning, habits, challenges and gym tracking together in one place. Available in Arabic (RTL), English and German.
 
+**[Try the live demo](https://alduhi0.github.io/daily_planner/)** in your browser. It opens with sample data, and your changes stay in your own browser.
+
 ## Features
 
 - **Schedule:** plan tasks, appointments and work shifts by day, with reminders
@@ -13,7 +15,7 @@ An offline-first Android app, built with Flutter, that brings daily planning, ha
 - **Backup:** export all data to a JSON file and restore it
 - **Appearance:** light and dark mode, six color themes
 
-All data is stored on the device. There is no account and no server.
+Reminders work on Android only. All data is stored on the device. There is no account and no server.
 
 ## Tech stack
 
@@ -33,6 +35,12 @@ You need the Flutter SDK with Dart 3.12.2 or newer, the Android SDK, and an Andr
 ```bash
 flutter pub get
 flutter run
+```
+
+Run the web demo locally:
+
+```bash
+flutter run -d chrome
 ```
 
 Build an APK:
@@ -55,6 +63,7 @@ lib/
   widgets/     Bottom sheets and reusable widgets
   l10n/        Translations (ar, en, de)
   theme/       Color themes
+web/           Web demo page and SQLite WebAssembly files
 test/          Widget tests
 ```
 

@@ -147,7 +147,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
           if (!_isToday)
             TextButton(
               onPressed: () => _goToDate(DateTime.now()),
-              child: Text(t.todayButton, style: const TextStyle(color: Colors.white)),
+              child: Text(t.todayButton),
             ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -430,13 +430,16 @@ class _DayNavHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final dateLabel = DateFormat('EEEE، d MMMM yyyy', locale).format(selectedDate);
+    final dateLabel = (locale == 'ar'
+            ? DateFormat('EEEE، d MMMM yyyy', locale)
+            : DateFormat.yMMMMEEEEd(locale))
+        .format(selectedDate);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(icon: const Icon(Icons.chevron_right), onPressed: onPrev),
+          IconButton(icon: const Icon(Icons.chevron_left), onPressed: onPrev),
           Column(
             children: [
               Text(dateLabel, style: Theme.of(context).textTheme.titleMedium),
@@ -445,7 +448,7 @@ class _DayNavHeader extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
-          IconButton(icon: const Icon(Icons.chevron_left), onPressed: onNext),
+          IconButton(icon: const Icon(Icons.chevron_right), onPressed: onNext),
         ],
       ),
     );

@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../db/database_helper.dart';
+import 'text_file_sharer.dart';
 
 /// Every table the app owns. Order matters on restore only in the sense that
 /// each table is wiped and refilled independently; there are no FK constraints.
@@ -53,22 +53,36 @@ class BackupService {
       'tables': tables,
     };
 
-    final dir = await getTemporaryDirectory();
     final stamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
-    final file = File('${dir.path}/daily_planner_backup_$stamp.json');
-    await file.writeAsString(const JsonEncoder.withIndent('  ').convert(payload));
-
-    await Share.shareXFiles([XFile(file.path)], text: 'Daily Planner backup');
+    await shareTextFile(
+      content: const JsonEncoder.withIndent('  ').convert(payload),
+      filename: 'daily_planner_backup_$stamp.json',
+      text: 'Daily Planner backup',
+      mimeType: 'application/json',
+    );
     return BackupSummary(counts);
   }
 
   /// Lets the user pick a previously exported file and replaces all local data
   /// with its contents. Returns null if the user cancelled the file picker.
   static Future<BackupSummary?> restoreBackup() async {
-    final picked = await FilePicker.platform.pickFiles(type: FileType.any);
-    if (picked == null || picked.files.single.path == null) return null;
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.any,
+      withData: kIsWeb,
+    );
+    if (picked == null) return null;
 
-    final raw = await File(picked.files.single.path!).readAsString();
+    final String raw;
+    if (kIsWeb) {
+      // Browsers expose the bytes only; reading `path` throws there.
+      final bytes = picked.files.single.bytes;
+      if (bytes == null) return null;
+      raw = utf8.decode(bytes);
+    } else {
+      final path = picked.files.single.path;
+      if (path == null) return null;
+      raw = await File(path).readAsString();
+    }
     final decoded = jsonDecode(raw);
     if (decoded is! Map || decoded['tables'] is! Map) {
       throw const FormatException('Not a Daily Planner backup file');

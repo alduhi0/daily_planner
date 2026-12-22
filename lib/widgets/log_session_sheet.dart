@@ -178,7 +178,7 @@ class _LogSessionSheetState extends State<LogSessionSheet> {
       final prevVolume = provider.sessionVolume(previousSessionId);
       final diff = volume - prevVolume;
       final sign = diff >= 0 ? '+' : '';
-      comparisonText = '$sign${diff.toStringAsFixed(1)} كجم';
+      comparisonText = t.weightValue('$sign${diff.toStringAsFixed(1)}');
     }
     showDialog(
       context: context,
@@ -188,9 +188,9 @@ class _LogSessionSheetState extends State<LogSessionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${t.totalVolumeLabel}: ${volume.toStringAsFixed(1)} كجم'),
+            Text('${t.totalVolumeLabel}: ${t.weightValue(volume.toStringAsFixed(1))}'),
             const SizedBox(height: 6),
-            Text('${t.bestSetLabel}: ${best.toStringAsFixed(1)} كجم'),
+            Text('${t.bestSetLabel}: ${t.weightValue(best.toStringAsFixed(1))}'),
             const SizedBox(height: 6),
             Text('${t.vsLastSession}: $comparisonText'),
           ],

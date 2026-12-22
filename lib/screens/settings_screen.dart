@@ -48,9 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     PackageInfo.fromPlatform().then((info) {
       if (mounted) setState(() => _version = info.version);
     });
-    _refreshNotifStatus();
-    _refreshBatteryStatus();
-    _refreshPendingCount();
+    _refreshReminderStatus();
   }
 
   @override
@@ -64,10 +62,15 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Refresh when returning from system settings.
     if (state == AppLifecycleState.resumed) {
-      _refreshNotifStatus();
-      _refreshBatteryStatus();
-      _refreshPendingCount();
+      _refreshReminderStatus();
     }
+  }
+
+  void _refreshReminderStatus() {
+    if (!NotificationService.isSupported) return;
+    _refreshNotifStatus();
+    _refreshBatteryStatus();
+    _refreshPendingCount();
   }
 
   Future<void> _refreshPendingCount() async {
@@ -213,102 +216,104 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          _SectionLabel(t.notificationsSection),
-          Card(
-            child: Column(
-              children: [
-                SwitchListTile(
-                  title: Text(t.notificationsEnabled),
-                  value: settings.notificationsEnabled,
-                  onChanged: (v) =>
-                      context.read<SettingsProvider>().setNotificationsEnabled(v),
-                ),
-                ListTile(
-                  leading: Icon(
-                    _notifStatus == PermissionStatus.granted
-                        ? Icons.check_circle_outline
-                        : Icons.error_outline,
-                    color: _notifStatus == PermissionStatus.granted
-                        ? Colors.green
-                        : Colors.red,
+          if (NotificationService.isSupported) ...[
+            const SizedBox(height: 20),
+            _SectionLabel(t.notificationsSection),
+            Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: Text(t.notificationsEnabled),
+                    value: settings.notificationsEnabled,
+                    onChanged: (v) =>
+                        context.read<SettingsProvider>().setNotificationsEnabled(v),
                   ),
-                  title: Text(t.notificationStatusLabel),
-                  subtitle: Text(_notifStatusLabel(t)),
-                  onTap: () async {
-                    if (_notifStatus == PermissionStatus.permanentlyDenied) {
-                      await openAppSettings();
-                    } else {
-                      await Permission.notification.request();
-                    }
-                    _refreshNotifStatus();
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.settings_applications_outlined),
-                  title: Text(t.openNotificationSettings),
-                  onTap: () => openAppSettings(),
-                ),
-                ListTile(
-                  leading: Icon(
-                    _batteryStatus == PermissionStatus.granted
-                        ? Icons.battery_charging_full
-                        : Icons.battery_alert_outlined,
-                    color: _batteryStatus == PermissionStatus.granted
-                        ? Colors.green
-                        : Colors.red,
+                  ListTile(
+                    leading: Icon(
+                      _notifStatus == PermissionStatus.granted
+                          ? Icons.check_circle_outline
+                          : Icons.error_outline,
+                      color: _notifStatus == PermissionStatus.granted
+                          ? Colors.green
+                          : Colors.red,
+                    ),
+                    title: Text(t.notificationStatusLabel),
+                    subtitle: Text(_notifStatusLabel(t)),
+                    onTap: () async {
+                      if (_notifStatus == PermissionStatus.permanentlyDenied) {
+                        await openAppSettings();
+                      } else {
+                        await Permission.notification.request();
+                      }
+                      _refreshNotifStatus();
+                    },
                   ),
-                  title: Text(t.batteryOptimizationLabel),
-                  subtitle: Text(
-                    _batteryStatus == PermissionStatus.granted
-                        ? t.batteryOptimizationGranted
-                        : '${t.batteryOptimizationNotGranted}\n${t.batteryOptimizationHint}',
+                  ListTile(
+                    leading: const Icon(Icons.settings_applications_outlined),
+                    title: Text(t.openNotificationSettings),
+                    onTap: () => openAppSettings(),
                   ),
-                  isThreeLine: _batteryStatus != PermissionStatus.granted,
-                  onTap: () async {
-                    await Permission.ignoreBatteryOptimizations.request();
-                    _refreshBatteryStatus();
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Text(
-                    t.batteryOptimizationOemHint,
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                  ListTile(
+                    leading: Icon(
+                      _batteryStatus == PermissionStatus.granted
+                          ? Icons.battery_charging_full
+                          : Icons.battery_alert_outlined,
+                      color: _batteryStatus == PermissionStatus.granted
+                          ? Colors.green
+                          : Colors.red,
+                    ),
+                    title: Text(t.batteryOptimizationLabel),
+                    subtitle: Text(
+                      _batteryStatus == PermissionStatus.granted
+                          ? t.batteryOptimizationGranted
+                          : '${t.batteryOptimizationNotGranted}\n${t.batteryOptimizationHint}',
+                    ),
+                    isThreeLine: _batteryStatus != PermissionStatus.granted,
+                    onTap: () async {
+                      await Permission.ignoreBatteryOptimizations.request();
+                      _refreshBatteryStatus();
+                    },
                   ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.pending_actions_outlined),
-                  title: Text(t.pendingRemindersLabel),
-                  subtitle: Text(_pendingCount == null
-                      ? '…'
-                      : t.pendingRemindersCount(_pendingCount!)),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.refresh),
-                    onPressed: _refreshPendingCount,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Text(
+                      t.batteryOptimizationOemHint,
+                      style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                    ),
                   ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.notifications_active_outlined),
-                  title: Text(t.testNotificationButton),
-                  onTap: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    try {
-                      await NotificationService.instance.showTestNotification(
-                          t.testNotificationTitle, t.testNotificationBody);
-                      messenger.showSnackBar(
-                        SnackBar(content: Text(t.testNotificationSent)),
-                      );
-                    } catch (e) {
-                      messenger.showSnackBar(
-                        SnackBar(content: Text(t.testNotificationFailed(e.toString()))),
-                      );
-                    }
-                  },
-                ),
-              ],
+                  ListTile(
+                    leading: const Icon(Icons.pending_actions_outlined),
+                    title: Text(t.pendingRemindersLabel),
+                    subtitle: Text(_pendingCount == null
+                        ? '…'
+                        : t.pendingRemindersCount(_pendingCount!)),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.refresh),
+                      onPressed: _refreshPendingCount,
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.notifications_active_outlined),
+                    title: Text(t.testNotificationButton),
+                    onTap: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await NotificationService.instance.showTestNotification(
+                            t.testNotificationTitle, t.testNotificationBody);
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(t.testNotificationSent)),
+                        );
+                      } catch (e) {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(t.testNotificationFailed(e.toString()))),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
           if (_version.isNotEmpty) ...[
             const SizedBox(height: 20),
             _SectionLabel(t.aboutSection),

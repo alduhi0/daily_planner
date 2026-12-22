@@ -51,7 +51,7 @@ class GymScreen extends StatelessWidget {
                     subtitle: Text(
                       best == null
                           ? t.sessionsCountLabel(sessions.length)
-                          : '${t.sessionsCountLabel(sessions.length)} • ${t.bestWeightLabel}: ${best.toStringAsFixed(1)} كجم',
+                          : '${t.sessionsCountLabel(sessions.length)} • ${t.bestWeightLabel}: ${t.weightValue(best.toStringAsFixed(1))}',
                     ),
                     onTap: () => Navigator.push(
                       context,

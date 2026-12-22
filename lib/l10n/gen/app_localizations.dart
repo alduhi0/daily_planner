@@ -934,6 +934,18 @@ abstract class AppLocalizations {
   /// **'{count} جلسة'**
   String sessionsCountLabel(int count);
 
+  /// No description provided for @weightValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} كجم'**
+  String weightValue(String value);
+
+  /// No description provided for @planDraftSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم • {items} بند'**
+  String planDraftSummary(int days, int items);
+
   /// No description provided for @bestWeightLabel.
   ///
   /// In ar, this message translates to:

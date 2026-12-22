@@ -161,6 +161,7 @@ class _AddPlanItemSheetState extends State<AddPlanItemSheet> {
                 ScheduleResult.disabled => t.scheduleSkippedDisabled,
                 ScheduleResult.error => t.scheduleError,
                 ScheduleResult.noTime => null,
+                ScheduleResult.unsupported => null,
               };
               final rootMessenger = ScaffoldMessenger.maybeOf(context);
               Navigator.pop(context);

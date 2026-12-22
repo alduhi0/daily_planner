@@ -189,6 +189,14 @@
   "@sessionsCountLabel": {
     "placeholders": { "count": {"type": "int"} }
   },
+  "weightValue": "{value} كجم",
+  "@weightValue": {
+    "placeholders": { "value": {"type": "String"} }
+  },
+  "planDraftSummary": "{days} يوم • {items} بند",
+  "@planDraftSummary": {
+    "placeholders": { "days": {"type": "int"}, "items": {"type": "int"} }
+  },
   "bestWeightLabel": "أفضل وزن",
   "vsLastSession": "مقارنة بالجلسة السابقة",
   "noComparison": "أول جلسة لك — استمر!",

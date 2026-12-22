@@ -1,17 +1,14 @@
-import 'dart:io';
-
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../providers/challenge_provider.dart';
 import '../providers/gym_provider.dart';
 import '../providers/habit_provider.dart';
 import '../providers/plan_provider.dart';
 import 'pdf_fonts.dart';
+import 'text_file_sharer.dart';
 
 /// One day's roll-up used by both the Markdown and PDF renderers.
 class _DayRow {
@@ -160,11 +157,12 @@ class StatsReportService {
   }
 
   static Future<void> shareMarkdown(StatsReport r) async {
-    final dir = await getTemporaryDirectory();
     final name = 'stats_${_key(r.start)}_${_key(r.end)}';
-    final file = File('${dir.path}/$name.md');
-    await file.writeAsString(buildMarkdown(r));
-    await Share.shareXFiles([XFile(file.path)], text: name);
+    await shareTextFile(
+      content: buildMarkdown(r),
+      filename: '$name.md',
+      text: name,
+    );
   }
 
   /// Builds the Arabic PDF document shared by both export and print.

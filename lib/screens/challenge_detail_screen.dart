@@ -65,7 +65,7 @@ class _ChallengeDetailScreenState extends State<ChallengeDetailScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const Icon(Icons.chevron_left),
                   onPressed: canGoPrev
                       ? () => setState(() =>
                           _viewedDate = _viewedDate.subtract(const Duration(days: 1)))
@@ -74,7 +74,10 @@ class _ChallengeDetailScreenState extends State<ChallengeDetailScreen> {
                 Column(
                   children: [
                     Text(
-                      DateFormat('EEEE، d MMMM', locale).format(_viewedDate),
+                      (locale == 'ar'
+                              ? DateFormat('EEEE، d MMMM', locale)
+                              : DateFormat.MMMMEEEEd(locale))
+                          .format(_viewedDate),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Text(
@@ -84,7 +87,7 @@ class _ChallengeDetailScreenState extends State<ChallengeDetailScreen> {
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const Icon(Icons.chevron_right),
                   onPressed: canGoNext
                       ? () => setState(
                           () => _viewedDate = _viewedDate.add(const Duration(days: 1)))

@@ -43,7 +43,7 @@ class ExerciseDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(t.bestWeightLabel),
-                      Text('${bestEver.toStringAsFixed(1)} كجم',
+                      Text(t.weightValue(bestEver.toStringAsFixed(1)),
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     ],
                   ),
@@ -87,7 +87,7 @@ class ExerciseDetailScreen extends StatelessWidget {
                                         style: const TextStyle(fontWeight: FontWeight.bold)),
                                     Row(
                                       children: [
-                                        Text('${volume.toStringAsFixed(1)} كجم',
+                                        Text(t.weightValue(volume.toStringAsFixed(1)),
                                             style: TextStyle(color: Colors.grey.shade600)),
                                         const SizedBox(width: 4),
                                         const Icon(Icons.edit_outlined, size: 15, color: Colors.grey),

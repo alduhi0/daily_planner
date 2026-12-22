@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
+import 'db/database_factory.dart';
+import 'db/database_helper.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'providers/challenge_provider.dart';
 import 'providers/gym_provider.dart';
@@ -15,6 +18,7 @@ import 'theme/app_color_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  configureDatabaseFactory();
   runApp(const DailyPlannerApp());
 }
 
@@ -41,6 +45,8 @@ class _DailyPlannerAppState extends State<DailyPlannerApp> {
 
   Future<void> _bootstrap() async {
     await settingsProvider.load();
+    DatabaseHelper.instance.demoLanguageCode =
+        settingsProvider.locale.languageCode;
     NotificationService.instance.enabled = settingsProvider.notificationsEnabled;
     await NotificationService.instance.init();
     await NotificationService.instance.requestPermission();
@@ -89,10 +95,33 @@ class _DailyPlannerAppState extends State<DailyPlannerApp> {
               brightness: Brightness.dark,
               useMaterial3: true,
             ),
+            builder: kIsWeb ? _phoneWidth : null,
             home: const RootScreen(),
           );
         },
       ),
     );
   }
+}
+
+/// The layouts are designed for phones, so on wide browser windows keep the app
+/// in a centered column instead of stretching it.
+Widget _phoneWidth(BuildContext context, Widget? child) {
+  const maxWidth = 520.0;
+  final media = MediaQuery.of(context);
+  if (child == null || media.size.width <= maxWidth) {
+    return child ?? const SizedBox.shrink();
+  }
+  return ColoredBox(
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: Center(
+      child: SizedBox(
+        width: maxWidth,
+        child: MediaQuery(
+          data: media.copyWith(size: Size(maxWidth, media.size.height)),
+          child: ClipRect(child: child),
+        ),
+      ),
+    ),
+  );
 }

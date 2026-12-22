@@ -189,6 +189,14 @@
   "@sessionsCountLabel": {
     "placeholders": { "count": {"type": "int"} }
   },
+  "weightValue": "{value} kg",
+  "@weightValue": {
+    "placeholders": { "value": {"type": "String"} }
+  },
+  "planDraftSummary": "{days} days • {items} items",
+  "@planDraftSummary": {
+    "placeholders": { "days": {"type": "int"}, "items": {"type": "int"} }
+  },
   "bestWeightLabel": "Best weight",
   "vsLastSession": "vs. last session",
   "noComparison": "Your first session — keep going!",

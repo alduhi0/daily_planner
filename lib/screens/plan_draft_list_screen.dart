@@ -35,7 +35,7 @@ class PlanDraftListScreen extends StatelessWidget {
                       child: Icon(Icons.assignment_outlined, color: Colors.indigo),
                     ),
                     title: Text(draft.name),
-                    subtitle: Text('${draft.days} يوم • $itemsCount بند'),
+                    subtitle: Text(t.planDraftSummary(draft.days, itemsCount)),
                     trailing: Text('${(rate * 100).round()}%',
                         style: const TextStyle(fontWeight: FontWeight.bold)),
                     onTap: () => Navigator.push(
